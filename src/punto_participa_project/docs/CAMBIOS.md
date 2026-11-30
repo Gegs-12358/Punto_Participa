@@ -1265,7 +1265,16 @@ Se revisaron las 809 pruebas con un análisis del código (no a mano), en cuatro
 Hay nombres repetidos entre archivos distintos (por ejemplo, `test_faltan_columnas` en la carga de alumnos y en
 la de usuarios), pero prueban pantallas distintas. Quedan 808 pruebas.
 
-### 18.38 Pendiente
+### 18.38 Cobertura actualizada y prueba de rendimiento (30/11/2026)
+
+- **Cobertura:** 98 % (97,7 % de 4.772 líneas), medida de nuevo con el código actual. El README trae el
+  comando para medirla dentro de Docker.
+- **Rendimiento:** prueba técnica con 10.065 alumnos, 3 operadores en el escáner a la vez, 30 inscripciones
+  simultáneas en un taller y 5 usuarios navegando. Registro completo en el escáner: 125 ms de mediana y 173 ms
+  en el percentil 95; ninguna pantalla pasó de 0,6 s y no hubo errores, duplicados ni descuadres de cupos.
+  Método, resultado y script en `docs/rendimiento/`. No reemplaza la prueba de usabilidad con operadores.
+
+### 18.39 Pendiente
 
 - **Plan original:** prueba de usabilidad del escáner con operadores (H001) y ubicación definitiva de los
   respaldos. El criterio del backlog ya dice "límite por usuario".

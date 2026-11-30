@@ -1,0 +1,82 @@
+[
+ {
+  "nombre": "Escáner: leer documento",
+  "n": 150,
+  "mediana": 53,
+  "p95": 79,
+  "max": 99,
+  "errores": 0
+ },
+ {
+  "nombre": "Escáner: confirmar asistencia",
+  "n": 150,
+  "mediana": 68,
+  "p95": 111,
+  "max": 231,
+  "errores": 0
+ },
+ {
+  "nombre": "Escáner: registro completo (leer + confirmar)",
+  "n": 150,
+  "mediana": 125,
+  "p95": 173,
+  "max": 275,
+  "errores": 0
+ },
+ {
+  "nombre": "Inscripción pública (30 a la vez)",
+  "n": 30,
+  "mediana": 465,
+  "p95": 794,
+  "max": 794,
+  "errores": 0
+ },
+ {
+  "nombre": "Pantalla: Inicio",
+  "n": 30,
+  "mediana": 352,
+  "p95": 489,
+  "max": 585,
+  "errores": 0
+ },
+ {
+  "nombre": "Pantalla: Actividades",
+  "n": 30,
+  "mediana": 252,
+  "p95": 334,
+  "max": 372,
+  "errores": 0
+ },
+ {
+  "nombre": "Pantalla: Reportes",
+  "n": 30,
+  "mediana": 348,
+  "p95": 487,
+  "max": 513,
+  "errores": 0
+ },
+ {
+  "nombre": "Pantalla: Alumnos",
+  "n": 30,
+  "mediana": 139,
+  "p95": 249,
+  "max": 260,
+  "errores": 0
+ },
+ {
+  "nombre": "Pantalla: Auditoría",
+  "n": 30,
+  "mediana": 220,
+  "p95": 303,
+  "max": 327,
+  "errores": 0
+ },
+ {
+  "nombre": "Pantalla: Escáner",
+  "n": 30,
+  "mediana": 111,
+  "p95": 254,
+  "max": 268,
+  "errores": 0
+ }
+]

@@ -394,7 +394,15 @@ docker compose exec web python manage.py test gestion.tests.escaner --noinput
 docker compose exec web python manage.py test gestion.tests.escaner.tests_turno --noinput
 ```
 
-La cobertura es de **98 %** de las líneas del sistema (medida el 16/11/2026, sin contar migraciones, comandos de administración ni el admin de Django). Lo que queda sin probar son choques entre dos operadores en el mismo instante y errores inesperados genéricos.
+La cobertura es de **98 %** de las líneas del sistema (97,7 % de 4.772 líneas, medida el 30/11/2026 con `coverage.py`, sin contar migraciones, comandos de administración ni el admin de Django). Lo que queda sin probar son choques entre dos operadores en el mismo instante y errores inesperados genéricos.
+
+Para medir la cobertura:
+
+```bash
+docker compose exec web sh -c "coverage run --parallel-mode --concurrency=multiprocessing manage.py test --parallel --noinput && coverage combine && coverage report | tail -1"
+```
+
+**Rendimiento.** Con 10.065 alumnos y 3 operadores a la vez, un registro completo en el escáner (leer y confirmar) tarda 125 ms en la mediana y 173 ms en el 95 % de los casos; 30 alumnos inscribiéndose en el mismo instante no generaron duplicados ni descuadres de cupos. Método, resultados y script en [`docs/rendimiento/`](src/punto_participa_project/docs/rendimiento/LEEME.md).
 
 Muchas pruebas recorren una tabla de casos (por ejemplo, todos los formatos de RUT o la matriz de permisos). Cada caso se revisa por separado con `subTest`, y si uno falla el informe dice cuál.
 
