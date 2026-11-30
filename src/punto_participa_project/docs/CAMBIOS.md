@@ -1247,7 +1247,25 @@ Pruebas nuevas en `reportes/tests_datos_reales`. Quedan 806 pruebas.
 
 Pruebas nuevas en `sistema/tests_creditos`. Quedan 809 pruebas.
 
-### 18.37 Pendiente
+### 18.37 Revisión de pruebas duplicadas (30/11/2026)
+
+Se revisaron las 809 pruebas con un análisis del código (no a mano), en cuatro pasadas:
+
+1. **Mismo nombre en la misma clase** (la segunda tapa a la primera y una nunca corre): ninguna.
+2. **Mismo código**, también con otros nombres de variables: un par. "El usuario con contraseña temporal es
+   llevado a cambiarla" estaba dos veces, en `cuentas_y_permisos/tests_usuarios` y en `tests_contrasenas`. Se
+   quitó la de `tests_usuarios`; queda la de `tests_contrasenas`, que es donde corresponde.
+3. **Misma pantalla, mismo usuario y mismas verificaciones**: 15 grupos, todos con datos de entrada distintos
+   (por ejemplo, cupo 0 y cupo vacío, o fecha igual y fecha anterior). No son duplicados: cada una prueba un
+   caso diferente.
+4. **Pruebas sin verificaciones**: 16, todas verifican a través de una función auxiliar (`revisar`,
+   `_revisar`, `_assert_controlada`) o porque fallan si el dato no tiene el formato (`strptime`). Ninguna pasa
+   sin revisar nada.
+
+Hay nombres repetidos entre archivos distintos (por ejemplo, `test_faltan_columnas` en la carga de alumnos y en
+la de usuarios), pero prueban pantallas distintas. Quedan 808 pruebas.
+
+### 18.38 Pendiente
 
 - **Plan original:** prueba de usabilidad del escáner con operadores (H001) y ubicación definitiva de los
   respaldos. El criterio del backlog ya dice "límite por usuario".

@@ -257,14 +257,6 @@ class UsuariosAuditoriaYMiddlewareIntegralTests(BaseSistemaTestCase):
         self.assertTrue(UsuarioSistema.objects.filter(user=usuario, rol=self.rol_registrador).exists())
         self.assertTrue(LogAuditoria.objects.filter(accion="Guardar usuario").exists())
 
-    def test_middleware_obliga_cambio_de_contrasena(self):
-        self.admin.usuariosistema.must_change_password = True
-        self.admin.usuariosistema.save(update_fields=["must_change_password"])
-        self.client.force_login(self.admin)
-        response = self.client.get(reverse("dashboard"))
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("cambiar_contrasena"))
-
     def test_formulario_rechaza_archivo_que_no_es_imagen(self):
         futuro = timezone.localtime(timezone.now() + timedelta(days=3))
         imagen = SimpleUploadedFile(
