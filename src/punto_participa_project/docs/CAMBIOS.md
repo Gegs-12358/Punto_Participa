@@ -1274,11 +1274,25 @@ la de usuarios), pero prueban pantallas distintas. Quedan 808 pruebas.
   en el percentil 95; ninguna pantalla pasó de 0,6 s y no hubo errores, duplicados ni descuadres de cupos.
   Método, resultado y script en `docs/rendimiento/`. No reemplaza la prueba de usabilidad con operadores.
 
-### 18.39 Pendiente
+### 18.39 Correo de contacto del Punto y sin enlace a duoc.cl (02/12/2026)
+
+Acordado con Francisco, del Punto Estudiantil, en la reunión del 02/12/2026.
+
+- **Correo de contacto:** `puntoestudiantil_alameda@duoc.cl` reemplaza a `puntoestu@duoc.cl` en el pie de
+  página, las páginas públicas (actividad, inscripción, invitación y cancelación), las páginas de error, la
+  Política de Privacidad y el pie de todos los correos.
+- **Sin enlace a www.duoc.cl:** se quita del pie de página, de las tarjetas públicas y de las páginas de error.
+  La prueba del pie revisa que no vuelva a aparecer.
+- **Cuenta que envía los correos:** la crea el equipo con el nombre "Punto Estudiantil Alameda"; se configura en
+  `.env` (`EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` y `DEFAULT_FROM_EMAIL`), sin cambios en el código.
+
+808 pruebas.
+
+### 18.40 Pendiente
 
 - **Plan original:** prueba de usabilidad del escáner con operadores (H001) y ubicación definitiva de los
   respaldos. El criterio del backlog ya dice "límite por usuario".
-- **P3, correo:** cuenta de correo institucional, que debe entregar el Punto. Mientras tanto los correos salen
-  por consola.
+- **P3, correo:** crear la cuenta que envía los correos y dejarla en el `.env` del servidor. Mientras tanto los
+  correos salen por consola.
 - **P4, datos:** plazo de conservación de los respaldos mensuales, que la Política de Privacidad deja por
   confirmar.

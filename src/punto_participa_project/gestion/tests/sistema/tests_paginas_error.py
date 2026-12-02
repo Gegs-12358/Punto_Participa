@@ -73,5 +73,5 @@ class OtrasPaginasDeErrorTests(BaseSistemaTestCase):
             with self.subTest(plantilla=plantilla):
                 html = render_to_string(plantilla)
                 self.assertIn(mensaje, html)
-                self.assertIn('puntoestu@duoc.cl', html)
+                self.assertIn('puntoestudiantil_alameda@duoc.cl', html)
                 self.assertNotIn('Traceback', html)

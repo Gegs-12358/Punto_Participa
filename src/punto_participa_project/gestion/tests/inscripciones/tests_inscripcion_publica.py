@@ -70,7 +70,7 @@ class ActividadPublicaTests(TestCase):
                 r = self.client.get(url)
                 self.assertEqual(r.status_code, 404)
                 self.assertContains(r, 'Esta página no existe', status_code=404)
-                self.assertContains(r, 'puntoestu@duoc.cl', status_code=404)
+                self.assertContains(r, 'puntoestudiantil_alameda@duoc.cl', status_code=404)
                 self.assertNotContains(r, 'Not Found', status_code=404)
 
     def test_finalizada_y_cancelada_se_muestran_con_su_estado(self):

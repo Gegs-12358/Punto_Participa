@@ -157,7 +157,8 @@ class SinSimbolosAntiguosTests(BaseSistemaTestCase):
 
 
 class PieDePaginaTests(BaseSistemaTestCase):
-    """Todas las pantallas usan el mismo pie (includes/pie.html), con enlaces que llevan a alguna parte."""
+    """Todas las pantallas usan el mismo pie (includes/pie.html), con enlaces que llevan a alguna parte
+    y el correo del Punto Estudiantil Alameda."""
 
     def test_el_mismo_pie_en_pantallas_internas_publicas_y_de_error(self):
         self.login_as(self.admin)
@@ -174,6 +175,8 @@ class PieDePaginaTests(BaseSistemaTestCase):
                 html = r.content.decode()
                 pie = html[html.index('<footer class="app-footer">'):]
                 self.assertIn('Punto Estudiantil, Sede Alameda', pie)
-                self.assertIn('mailto:puntoestu@duoc.cl', pie)
+                self.assertIn('mailto:puntoestudiantil_alameda@duoc.cl', pie)
                 self.assertIn(f'href="{reverse("privacidad")}"', pie)
                 self.assertNotIn('href="#"', pie)
+                # A pedido del Punto (02/12/2026) no se enlaza a www.duoc.cl en ninguna parte de la página.
+                self.assertNotIn('www.duoc.cl', html)

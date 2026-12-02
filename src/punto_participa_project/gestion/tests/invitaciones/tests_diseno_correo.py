@@ -223,7 +223,7 @@ class TodosLosCorreosTests(BaseSistemaTestCase):
             with self.subTest(correo=nombre):
                 texto, html = correos.armar(nombre, contexto)
                 self.assertIn('pp-tarjeta', html)
-                self.assertIn('puntoestu@duoc.cl', texto)
+                self.assertIn('puntoestudiantil_alameda@duoc.cl', texto)
                 self.assertNotIn('<', texto.replace('<!--', ''))
                 if nombre not in ('invitacion', 'retencion'):
                     self.assertIn(enlace, html)

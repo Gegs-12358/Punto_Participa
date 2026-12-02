@@ -18,7 +18,7 @@ class PoliticaPrivacidadTests(TestCase):
         response = self.client.get(reverse("privacidad"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Política de Privacidad")
-        self.assertContains(response, "puntoestu@duoc.cl")
+        self.assertContains(response, "puntoestudiantil_alameda@duoc.cl")
 
 
 class ConsentimientoInscripcionTests(TestCase):
