@@ -26,3 +26,7 @@ __pycache__/
 
 # Archivos de bloqueo de LibreOffice (se crean al abrir un documento)
 .~lock.*#
+
+# Respaldos del .env que crean los editores (contienen claves)
+.env.*
+*.save
