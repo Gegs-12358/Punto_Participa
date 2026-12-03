@@ -1,8 +1,8 @@
 """
 Carga masiva de usuarios desde Excel o CSV (solo Administrador).
 
-- Columnas: nombre, correo, rut y rol; usuario es opcional (si no viene, se usa lo que está antes de la @
-  del correo). Las reglas son las mismas que al crear un usuario uno por uno.
+- Columnas: nombre, correo, rut y rol. El usuario es siempre lo que está antes de la @ del correo (si el
+  archivo trae una columna usuario, se ignora). Las reglas son las mismas que al crear un usuario uno por uno.
 - Las filas cuyo usuario, RUT o correo ya existen se omiten, con el motivo: la carga nunca modifica cuentas.
 - Cada cuenta nueva queda activa y sin contraseña utilizable. La persona recibe un correo con un enlace
   personal, que vence, para crear su contraseña (el mismo mecanismo de "recuperar contraseña").
@@ -54,7 +54,7 @@ class Resultado:
 
 def analizar(filas):
     """Valida las filas sin escribir nada. Devuelve un Resultado."""
-    from ..views.usuarios import _username_valido
+    from ..views.usuarios import _username_valido, usuario_desde_correo
     res = Resultado(total=len(filas))
     roles = {_sin_tildes(r.nombre): r for r in Rol.objects.all()}
     nombres_roles = ', '.join(sorted(r.nombre for r in roles.values()))
@@ -65,7 +65,6 @@ def analizar(filas):
         nombre = limpiar_texto(d.get('nombres') or '')
         correo = (limpiar_texto(d.get('correo') or '') or '').strip()
         rut = normalizar_documento(limpiar_texto(d.get('rut') or '') or '')
-        usuario = (limpiar_texto(d.get('usuario') or d.get('username') or '') or '').strip()
         rol_txt = limpiar_texto(d.get('rol') or '') or ''
 
         errores = []
@@ -83,10 +82,10 @@ def analizar(filas):
             errores.append('Falta el RUT o documento.')
         elif len(rut) > rut_max:
             errores.append(f'El RUT supera {rut_max} caracteres.')
-        if not usuario and '@' in correo:
-            usuario = correo.split('@', 1)[0]
-        if not _username_valido(usuario):
-            errores.append('Usuario no válido: solo letras, números y @ . + - _ (máximo 150).')
+        usuario = usuario_desde_correo(correo) if '@' in correo else ''
+        if '@' in correo and not _username_valido(usuario):
+            errores.append('Lo que está antes de la @ del correo no sirve como usuario: '
+                           'solo letras, números y . + - _')
         rol = roles.get(_sin_tildes(rol_txt))
         if rol is None:
             errores.append(f'Rol "{rol_txt}" no existe. Usa: {nombres_roles}.')
@@ -102,12 +101,12 @@ def analizar(filas):
             continue
 
         motivo = None
-        if User.objects.filter(username__iexact=usuario).exists():
-            motivo = 'El usuario ya existe.'
+        if User.objects.filter(email__iexact=correo).exists():
+            motivo = 'El correo ya está asignado a otra cuenta.'
+        elif User.objects.filter(username__iexact=usuario).exists():
+            motivo = f'Ya existe el usuario "{usuario}" (otro correo con lo mismo antes de la @).'
         elif UsuarioSistema.objects.filter(rut=rut).exists():
             motivo = 'El RUT ya está asignado a otra cuenta.'
-        elif User.objects.filter(email__iexact=correo).exists():
-            motivo = 'El correo ya está asignado a otra cuenta.'
         if motivo:
             res.omitidas.append((n, usuario, motivo))
             continue

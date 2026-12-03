@@ -125,7 +125,7 @@ class RutUsuarioTests(BaseGuardarUsuario):
         self.assertFalse(UsuarioSistema.objects.filter(rut__startswith='99999999-').exists())
 
     def test_crear_con_rut_lo_guarda_normalizado(self):
-        r = self._post(username='nuevo2', rut='12.345.678-k')
+        r = self._post(rut='12.345.678-k', email='nuevo2@duoc.cl')
         self.assertEqual(r.status_code, 200)
         self.assertEqual(
             UsuarioSistema.objects.get(user__username='nuevo2').rut, '12345678K')
@@ -242,9 +242,8 @@ class UsuariosAuditoriaYMiddlewareIntegralTests(BaseSistemaTestCase):
         response = self.client.post(
             reverse("guardar_usuario"),
             {
-                "username": "nuevo_integral",
                 "nombre": "Nuevo Usuario",
-                "email": "nuevo@example.com",
+                "email": "nuevo_integral@example.com",
                 "rol": self.rol_registrador.pk,
                 "estado": "on",
                 "rut": "12345678-5",
@@ -304,21 +303,64 @@ class GuardarUsuarioRechazosTests(BaseGuardarUsuario):
                 self.assertIn('no encontrado', r.json()['message'])
         self.assertFalse(User.objects.filter(username='nuevo_404').exists())
 
-    def test_nombre_de_usuario_repetido_al_crear_y_al_editar(self):
-        self._usuario('ocupado', '123456785')
-        r = self._post(username='ocupado', rut='20.001.550-9')
-        self.assertEqual((r.status_code, r.json()['message']), (400, 'Ese nombre de usuario ya está en uso'))
+    def test_mismo_usuario_con_otro_dominio_al_crear_y_al_editar(self):
+        # pa.rojas@duoc.cl y pa.rojas@duocuc.cl darían el mismo usuario: la segunda cuenta se rechaza
+        self._usuario('pa.rojas', '123456785')
+        r = self._post(rut='20.001.550-9', email='pa.rojas@duocuc.cl')
+        self.assertEqual(r.status_code, 400)
+        self.assertIn('Ya existe una cuenta con el usuario "pa.rojas"', r.json()['message'])
         otro = self._usuario('otro', '200015509')
-        r = self._editar(otro, username='ocupado')
-        self.assertEqual((r.status_code, r.json()['message']), (400, 'Ese nombre de usuario ya está en uso'))
+        r = self._editar(otro, email='PA.Rojas@duoc.cl')
+        self.assertEqual(r.status_code, 400)
         otro.user.refresh_from_db()
         self.assertEqual(otro.user.username, 'otro')
 
-    def test_nombre_de_usuario_con_caracteres_no_permitidos_al_editar(self):
+    def test_correo_que_no_sirve_como_usuario_al_editar(self):
         us = self._usuario('valido', '123456785')
-        r = self._editar(us, username='con espacio')
+        r = self._editar(us, email="o'higgins@duoc.cl")
         self.assertEqual(r.status_code, 400)
-        self.assertIn('solo puede contener', r.json()['message'])
+        self.assertIn('no sirve como usuario', r.json()['message'])
         us.user.refresh_from_db()
         self.assertEqual(us.user.username, 'valido')
+
+
+class UsuarioDesdeCorreoTests(BaseGuardarUsuario):
+    """El usuario es siempre lo que está antes de la @ del correo; no se escribe a mano."""
+
+    def _editar(self, us, **cambios):
+        datos = {'user_id': us.pk, 'nombre': 'Nombre Prueba', 'email': us.user.email,
+                 'rol': self.rol_creador.pk, 'estado': 'on', 'rut': us.rut}
+        datos.update(cambios)
+        return self.client.post(URL, datos)
+
+    def test_al_crear_el_usuario_sale_del_correo_aunque_se_envie_otro(self):
+        r = self._post(username='inventado', rut='12.345.678-5', email='Ga.Gonzalez@Duoc.cl')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()['username'], 'ga.gonzalez')
+        self.assertTrue(User.objects.filter(username='ga.gonzalez', email='Ga.Gonzalez@Duoc.cl').exists())
+        self.assertFalse(User.objects.filter(username='inventado').exists())
+
+    def test_cuenta_antigua_conserva_su_usuario_si_no_cambia_el_correo(self):
+        us = self._usuario('creador_viejo', '123456785')
+        us.user.email = 'patricia.fuentes@duoc.cl'
+        us.user.save()
+        # Editar el rol o bloquear no le cambia a nadie cómo inicia sesión
+        for estado in ('on', 'off'):
+            r = self._editar(us, email='patricia.fuentes@duoc.cl', estado=estado)
+            self.assertEqual(r.status_code, 200)
+            self.assertNotIn('usuario_cambiado', r.json())
+        us.user.refresh_from_db()
+        self.assertEqual(us.user.username, 'creador_viejo')
+
+    def test_si_cambia_el_correo_cambia_el_usuario_y_queda_en_la_auditoria(self):
+        us = self._usuario('viejo', '123456785')
+        us.user.email = 'viejo@duoc.cl'
+        us.user.save()
+        r = self._editar(us, email='nuevo.correo@duoc.cl')
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.json()['usuario_cambiado'])
+        us.user.refresh_from_db()
+        self.assertEqual(us.user.username, 'nuevo.correo')
+        log = LogAuditoria.objects.get(accion='Cambio de usuario')
+        self.assertIn('"viejo" ahora inicia sesión como "nuevo.correo"', log.detalle)
 

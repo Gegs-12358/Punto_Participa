@@ -260,12 +260,10 @@
 
                 <!-- USUARIO (label flotante) -->
                 <div class="floating-group">
-                    <input type="text" id="username" name="username" class="floating-input" placeholder=" "
-                        autocomplete="username" required>
-                    <label for="username" class="floating-label">
-                        Usuario <span class="required">*</span>
-                    </label>
-                    <small class="input-help">Se usará para iniciar sesión. No usar espacios.</small>
+                    <input type="text" id="username" class="floating-input" placeholder=" "
+                        autocomplete="off" readonly tabindex="-1" aria-describedby="ayudaUsuario">
+                    <label for="username" class="floating-label">Usuario</label>
+                    <small class="input-help" id="ayudaUsuario">Se completa solo: es lo que está antes de la @ del correo. Con él se inicia sesión.</small>
                 </div>
 
                 <!-- NOMBRE COMPLETO (label flotante) -->

@@ -1302,7 +1302,29 @@ Acordado con Francisco, del Punto Estudiantil, en la reunión del 02/12/2026.
 
 809 pruebas.
 
-### 18.41 Pendiente
+### 18.41 El usuario es lo que está antes de la @ del correo (03/12/2026)
+
+Para que cada persona recuerde su usuario sin anotarlo, sea su correo @duoc.cl o @duocuc.cl.
+
+- **Crear una cuenta:** el campo Usuario ya no se escribe: se completa solo con lo que está antes de la @ del
+  correo, en minúsculas (`pa.rojas@duoc.cl` entra como `pa.rojas`). El servidor lo calcula igual, aunque el
+  formulario mande otro valor.
+- **Editar una cuenta:** si cambia el correo, el usuario cambia con él; el sistema avisa al Administrador con
+  qué usuario entrará la persona desde ahora y lo deja en la auditoría ("Cambio de usuario"). Si el correo no
+  cambia, la cuenta conserva su usuario, así que bloquear o cambiar el rol no cambia cómo inicia sesión nadie, y
+  las cuentas creadas antes de esta regla siguen igual.
+- **Mismo nombre, distinto dominio:** si `pa.rojas@duoc.cl` ya tiene cuenta, `pa.rojas@duocuc.cl` se rechaza con
+  un mensaje claro, porque no puede haber dos usuarios iguales. Los alumnos de la nómina no son cuentas de
+  usuario, así que un funcionario que además estudia en Duoc no choca consigo mismo.
+- **Importación masiva:** el usuario siempre sale del correo; la columna `usuario` ya no está en la plantilla y,
+  si un archivo la trae, se ignora. Se revisa primero si el correo ya tiene cuenta.
+- El inicio de sesión no cambia: se entra con el usuario.
+- Pruebas: se ajustan las que creaban usuarios con nombre libre y se agregan las del usuario que sale del
+  correo, la cuenta antigua que conserva su usuario y el cambio de correo con su registro en la auditoría.
+
+812 pruebas.
+
+### 18.42 Pendiente
 
 - **Plan original:** prueba de usabilidad del escáner con operadores (H001) y ubicación definitiva de los
   respaldos. El criterio del backlog ya dice "límite por usuario".

@@ -5,6 +5,22 @@ document.addEventListener('DOMContentLoaded', function () {
     const btnNuevo = document.getElementById('btnNuevoUsuario');
     const modalElement = document.getElementById('modalUsuario');
     const form = document.getElementById('formUsuario');
+    const campoEmail = document.getElementById('email');
+    const campoUsuario = document.getElementById('username');
+    let emailOriginal = '', usuarioOriginal = '';
+
+    // El usuario es lo que está antes de la @ del correo (el servidor lo calcula igual).
+    // Una cuenta existente conserva su usuario mientras no cambie el correo.
+    function actualizarUsuario() {
+        if (!campoEmail || !campoUsuario) return;
+        const correo = campoEmail.value.trim();
+        if (usuarioOriginal && correo.toLowerCase() === emailOriginal.toLowerCase()) {
+            campoUsuario.value = usuarioOriginal;
+        } else {
+            campoUsuario.value = correo.includes('@') ? correo.split('@')[0].trim().toLowerCase() : '';
+        }
+    }
+    if (campoEmail) campoEmail.addEventListener('input', actualizarUsuario);
 
     // ============================================================
     // Abrir modal para NUEVO usuario
@@ -14,6 +30,8 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('modalUsuarioLabel').textContent = 'Crear Usuario';
             form.reset();
             document.getElementById('user_id').value = '';
+            emailOriginal = usuarioOriginal = '';
+            actualizarUsuario();
             openModal(modalElement);
         });
     }
@@ -30,6 +48,9 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('email').value = this.dataset.email || '';
             document.getElementById('rol').value = this.dataset.rol || '';
             document.getElementById('rut').value = this.dataset.rut || '';
+            emailOriginal = this.dataset.email || '';
+            usuarioOriginal = this.dataset.username || '';
+            actualizarUsuario();
 
             const checkboxEstado = document.getElementById('estado');
             if (checkboxEstado) {
@@ -79,7 +100,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const formData = new FormData();
             formData.append('user_id', usuarioId);
-            formData.append('username', usernameActual);
             formData.append('nombre', nombreActual);
             formData.append('email', emailActual);
             formData.append('rol', rolActual);
@@ -141,6 +161,18 @@ document.addEventListener('DOMContentLoaded', function () {
                         if (data.success) {
                             if (data.password_temporal) {
                                 mostrarPasswordTemporal(data.password_temporal);
+                            } else if (data.usuario_cambiado) {
+                                closeModal(modalElement);
+                                abrirModalGlobal('Usuario actualizado',
+                                    '<p>Como cambió el correo, desde ahora esta persona inicia sesión como <strong>' +
+                                    escapeHtml(data.username) + '</strong>. Avísale el cambio.</p>', 'warning');
+                                const modalGlobal = document.getElementById('globalMessageModal');
+                                if (modalGlobal) {
+                                    modalGlobal.addEventListener('modal:hidden', function handler() {
+                                        modalGlobal.removeEventListener('modal:hidden', handler);
+                                        window.location.reload();
+                                    });
+                                }
                             } else {
                                 window.location.reload();
                             }

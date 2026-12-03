@@ -52,8 +52,15 @@ def usuarios(request):
 _validador_username = UnicodeUsernameValidator()
 
 
-_MSG_USERNAME = ('El nombre de usuario solo puede contener letras, números y '
-                 'los símbolos @ . + - _ (máximo 150 caracteres).')
+def _msg_usuario_ocupado(username):
+    return (f'Ya existe una cuenta con el usuario "{username}" (otro correo con lo mismo antes de la @). '
+            'Usa otro correo de esta persona.')
+
+
+def usuario_desde_correo(correo):
+    """El usuario de una cuenta es siempre lo que está antes de la @ del correo, en minúsculas
+    (pa.rojas@duoc.cl -> pa.rojas). Así cada persona lo recuerda sin anotarlo."""
+    return (correo or '').split('@', 1)[0].strip().lower()
 
 
 def _username_valido(username):
@@ -75,7 +82,6 @@ def guardar_usuario(request):
 
     try:
         usuario_id = limpiar_documento(request.POST.get('user_id'), 20)
-        username = limpiar_texto(request.POST.get('username') or '')
         nombre = limpiar_texto(request.POST.get('nombre') or '')
         email = limpiar_texto(request.POST.get('email') or '')
         rol_id = limpiar_documento(request.POST.get('rol'), 20)
@@ -86,7 +92,7 @@ def guardar_usuario(request):
         confirmar_rut = request.POST.get('confirmar_rut', '').lower() == 'true'
         rut_max = UsuarioSistema._meta.get_field('rut').max_length
 
-        if not (username and nombre and email and rol_id):
+        if not (nombre and email and rol_id):
             return _error_json('Faltan campos obligatorios')
         if not rut:
             return _error_json('El RUT o documento es obligatorio.')
@@ -105,8 +111,15 @@ def guardar_usuario(request):
         except ValidationError:
             return _error_json('El correo electrónico no es válido.')
 
+        # --- Usuario: siempre lo que está antes de la @ del correo (no se escribe a mano) ---
+        username = usuario_desde_correo(email)
+        otro = User.objects.filter(username__iexact=username)
+        msg_invalido = ('Lo que está antes de la @ del correo no sirve como usuario: '
+                        'solo puede tener letras, números y . + - _')
+
         usuario_sistema = None
         rol_anterior = estado_anterior = None
+        usuario_anterior = None
         password_temporal = None
 
         if usuario_id:
@@ -114,21 +127,23 @@ def guardar_usuario(request):
             user = usuario_sistema.user
             if user == request.user and not estado:
                 return _error_json('No puedes bloquear tu propia cuenta.')
-            # Solo se valida el formato si el username cambió
-            # (no rompe usuarios antiguos con formato distinto).
-            if user.username != username:
-                if not _username_valido(username):
-                    return _error_json(_MSG_USERNAME)
-                if User.objects.filter(username=username).exclude(pk=user.pk).exists():
-                    return _error_json('Ese nombre de usuario ya está en uso')
+            # Las cuentas creadas antes de esta regla conservan su usuario hasta que cambie su correo
+            # (así bloquear o cambiar el rol no le cambia a nadie cómo inicia sesión).
+            if user.email.lower() == email.lower():
+                username = user.username
+            elif not _username_valido(username):
+                return _error_json(msg_invalido)
+            elif otro.exclude(pk=user.pk).exists():
+                return _error_json(_msg_usuario_ocupado(username))
+            usuario_anterior = user.username
             user.username = username
             rol_anterior = usuario_sistema.rol.nombre if usuario_sistema.rol else None
             estado_anterior = usuario_sistema.activo
         else:
             if not _username_valido(username):
-                return _error_json(_MSG_USERNAME)
-            if User.objects.filter(username=username).exists():
-                return _error_json('Ese nombre de usuario ya está en uso')
+                return _error_json(msg_invalido)
+            if otro.exists():
+                return _error_json(_msg_usuario_ocupado(username))
             user = User(username=username)
             password_temporal = get_random_string(
                 length=12,
@@ -178,6 +193,11 @@ def guardar_usuario(request):
                           f'a "{"Activo" if estado else "Inactivo"}"',
                           'Usuario', user.id, user.username)
 
+        if usuario_anterior and usuario_anterior != user.username:
+            registrar_log(request, 'Usuarios', 'Cambio de usuario',
+                          f'"{usuario_anterior}" ahora inicia sesión como "{user.username}" (cambió su correo)',
+                          'Usuario', user.id, user.username)
+
         if rut_cambia:
             registrar_log(request, 'Usuarios', 'Cambio de RUT',
                           f'"{user.username}": se modificó el documento de identidad',
@@ -186,7 +206,9 @@ def guardar_usuario(request):
         registrar_log(request, 'Usuarios', 'Guardar usuario',
                       f'Usuario: {nombre} ({username})', 'Usuario', user.id, nombre)
 
-        resp = {'success': True}
+        resp = {'success': True, 'username': user.username}
+        if usuario_anterior and usuario_anterior != user.username:
+            resp['usuario_cambiado'] = True
         if password_temporal:
             resp['password_temporal'] = password_temporal
         return JsonResponse(resp)
@@ -282,7 +304,7 @@ def plantilla_usuarios(request):
     respuesta['Content-Disposition'] = 'attachment; filename="plantilla_usuarios.csv"'
     respuesta.write('﻿')
     w = csv.writer(respuesta, delimiter=';')
-    w.writerow(['nombre', 'correo', 'rut', 'rol', 'usuario'])
-    w.writerow(['Juan Pérez Soto', 'juan.perez@duoc.cl', '12.345.678-5', 'Encargado de Registrar', ''])
-    w.writerow(['María González Rojas', 'maria.gonzalez@duoc.cl', '9.876.543-3', 'Creador de Evento', 'mgonzalez'])
+    w.writerow(['nombre', 'correo', 'rut', 'rol'])
+    w.writerow(['Juan Pérez Soto', 'juan.perez@duoc.cl', '12.345.678-5', 'Encargado de Registrar'])
+    w.writerow(['María González Rojas', 'maria.gonzalez@duoc.cl', '9.876.543-3', 'Creador de Evento'])
     return respuesta

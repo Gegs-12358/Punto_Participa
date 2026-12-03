@@ -3980,6 +3980,13 @@ td.celda-texto {
     box-sizing: border-box;
 }
 
+/* Campo que se completa solo (por ejemplo, el usuario que sale del correo) */
+.floating-group .floating-input[readonly] {
+    background: var(--surface);
+    color: var(--muted);
+    cursor: default;
+}
+
 .floating-group .floating-input:focus {
     border-color: var(--blue);
     box-shadow: 0 0 0 3px rgba(0, 84, 154, 0.12);

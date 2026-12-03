@@ -67,11 +67,11 @@ class VistaPreviaTests(BaseCarga):
     def test_cuentas_existentes_se_omiten(self):
         perfil = UsuarioSistema.objects.get(user=self.creador)
         r = self.previsualizar([
-            f'Ya Existe;nuevo1@duoc.cl;55555555-5;Creador de Evento;{self.creador.username}',
+            f'Ya Existe;{self.creador.username}@duocuc.cl;55555555-5;Creador de Evento;',
             f'Rut Usado;nuevo2@duoc.cl;{perfil.rut};Creador de Evento;',
-            f'Correo Usado;{self.creador.email};66666666-6;Creador de Evento;correousado',
+            f'Correo Usado;{self.admin.email};66666666-6;Creador de Evento;',
         ])
-        self.assertContains(r, 'El usuario ya existe.')
+        self.assertContains(r, f'Ya existe el usuario &quot;{self.creador.username}&quot;')
         self.assertContains(r, 'El RUT ya está asignado a otra cuenta.')
         self.assertContains(r, 'El correo ya está asignado a otra cuenta.')
         self.assertContains(r, 'No hay cuentas nuevas que crear.')
@@ -81,6 +81,7 @@ class CreacionTests(BaseCarga):
     def test_crea_las_cuentas_y_envia_el_enlace(self):
         self.previsualizar(['Ana Rojas;ana.rojas@duoc.cl;12.345.678-5;Encargado de Registrar;',
                             'María González;maria@duoc.cl;9.876.543-3;Creador de Evento;mgonzalez'])
+        # La columna usuario del archivo se ignora: el usuario sale del correo
         r = self.confirmar()
         self.assertContains(r, 'Cuentas creadas: <strong>2</strong>', html=False)
         ana = User.objects.get(username='ana.rojas')
@@ -89,7 +90,8 @@ class CreacionTests(BaseCarga):
         perfil = UsuarioSistema.objects.get(user=ana)
         self.assertEqual(perfil.rol.nombre, 'Encargado de Registrar')
         self.assertEqual(perfil.rut, '123456785')
-        self.assertTrue(User.objects.filter(username='mgonzalez', email='maria@duoc.cl').exists())
+        self.assertTrue(User.objects.filter(username='maria', email='maria@duoc.cl').exists())
+        self.assertFalse(User.objects.filter(username='mgonzalez').exists())
         self.assertEqual(sorted(m.to[0] for m in mail.outbox), ['ana.rojas@duoc.cl', 'maria@duoc.cl'])
         self.assertTrue(LogAuditoria.objects.filter(accion='Carga masiva de usuarios').exists())
 
@@ -131,7 +133,9 @@ class PermisosTests(BaseCarga):
     def test_plantilla(self):
         r = self.client.get(reverse('plantilla_usuarios'))
         self.assertEqual(r.status_code, 200)
-        self.assertIn('nombre;correo;rut;rol;usuario', r.content.decode('utf-8-sig'))
+        texto = r.content.decode('utf-8-sig')
+        self.assertIn('nombre;correo;rut;rol', texto)
+        self.assertNotIn('usuario', texto.splitlines()[0])
 
     def test_boton_en_usuarios(self):
         self.assertContains(self.client.get(reverse('usuarios')), self.url)

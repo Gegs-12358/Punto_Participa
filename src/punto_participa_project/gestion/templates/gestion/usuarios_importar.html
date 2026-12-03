@@ -166,7 +166,7 @@
         </p>
         <p>
             Columnas: <code>nombre</code>, <code>correo</code>, <code>rut</code> y <code>rol</code>.
-            La columna <code>usuario</code> es opcional: si no viene, se usa lo que está antes de la @ del correo.
+            El usuario de cada cuenta es lo que está antes de la @ del correo (pa.rojas@duoc.cl entra como pa.rojas).
             Roles válidos: {% for r in roles %}<strong>{{ r }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}.
             <a href="{% url 'plantilla_usuarios' %}">Descargar plantilla</a>
         </p>
