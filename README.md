@@ -46,7 +46,7 @@ Los **estudiantes no tienen cuenta**: consultan los talleres disponibles y se in
 
 El proyecto está en desarrollo y funciona de punta a punta en un entorno local con Docker. Hoy se encuentra en etapa de pruebas internas y **todavía no está publicado en un servidor de producción**. La entrega está fijada para el 1 de diciembre de 2026.
 
-* Suite de pruebas automatizadas: 808 tests (detalle en la sección 9).
+* Suite de pruebas automatizadas: 812 tests (detalle en la sección 9).
 * Despliegue en la nube: **por definir**. Actualmente se ejecuta en local con Docker.
 * El historial detallado de cambios está en [`docs/CAMBIOS.md`](Codigo%20Proyecto/punto_participa_project/docs/CAMBIOS.md) y la guía de estilo de las pantallas en [`docs/GUIA_ESTILO.md`](Codigo%20Proyecto/punto_participa_project/docs/GUIA_ESTILO.md).
 
@@ -379,7 +379,7 @@ src/                       Código fuente
 
 ## 9. Pruebas automatizadas
 
-La suite tiene **808 tests** y se ejecuta con:
+La suite tiene **812 tests** y se ejecuta con:
 
 ```bash
 docker compose exec web python manage.py test --parallel --noinput
@@ -394,7 +394,7 @@ docker compose exec web python manage.py test gestion.tests.escaner --noinput
 docker compose exec web python manage.py test gestion.tests.escaner.tests_turno --noinput
 ```
 
-La cobertura es de **98 %** de las líneas del sistema (97,7 % de 4.772 líneas, medida el 30/11/2026 con `coverage.py`, sin contar migraciones, comandos de administración ni el admin de Django). Lo que queda sin probar son choques entre dos operadores en el mismo instante y errores inesperados genéricos.
+La cobertura es de **98 %** de las líneas del sistema (97,7 % de 4.782 líneas, medida el 03/12/2026 con `coverage.py`, sin contar migraciones, comandos de administración ni el admin de Django). Lo que queda sin probar son choques entre dos operadores en el mismo instante y errores inesperados genéricos.
 
 Para medir la cobertura (coverage.py no viene en la imagen: el primer comando lo instala solo en el contenedor que está corriendo y se pierde al reconstruirlo):
 
