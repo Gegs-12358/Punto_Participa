@@ -28,8 +28,12 @@ class ConfiguracionTests(SimpleTestCase):
         self.assertEqual(_lista(''), [])
 
     def test_valores_por_defecto_seguros_para_desarrollo(self):
-        self.assertIn('Punto Participa', settings.DEFAULT_FROM_EMAIL)
-        self.assertNotIn('casicasi', settings.DEFAULT_FROM_EMAIL)
+        # Se revisa el valor por defecto escrito en settings.py, no el del .env de cada equipo:
+        # el remitente real (DEFAULT_FROM_EMAIL) puede venir del .env con el nombre que quiera el Punto.
+        texto = (Path(settings.BASE_DIR) / 'punto_participa' / 'settings.py').read_text(encoding='utf-8')
+        self.assertIn("default=f'Punto Participa <{EMAIL_HOST_USER}>'", texto)
+        self.assertNotIn('@gmail.com', texto)   # ninguna cuenta real escrita en el código
+        self.assertTrue(settings.DEFAULT_FROM_EMAIL)
         self.assertTrue(settings.EMAIL_BACKEND)
         self.assertIsInstance(settings.SECURE_HSTS_SECONDS, int)
 

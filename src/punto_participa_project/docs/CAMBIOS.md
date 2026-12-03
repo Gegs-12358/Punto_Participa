@@ -1288,11 +1288,25 @@ Acordado con Francisco, del Punto Estudiantil, en la reunión del 02/12/2026.
 
 808 pruebas.
 
-### 18.40 Pendiente
+### 18.40 Política de Privacidad sin marcas pendientes (02/12/2026)
+
+- Se quitan las seis marcas "[POR CONFIRMAR: …]" que se veían en la página pública. Donde faltaba un dato se deja
+  un texto general que no inventa nada: el historial se conserva el plazo de la sección 6, los datos se usan solo
+  para los fines indicados y según la ley chilena de protección de datos, el correo sale por un proveedor externo
+  y las solicitudes se responden según el procedimiento y los plazos de Duoc UC y la ley.
+- Fecha de la política: diciembre de 2026. La versión (`VERSION_POLITICA`) no cambia porque no cambian los datos
+  que se tratan ni para qué, así que no se vuelve a pedir el consentimiento.
+- Prueba nueva: la página no muestra marcas pendientes.
+- La prueba de configuración revisaba el remitente del `.env` de cada equipo y fallaba al usar "Punto Estudiantil
+  Alameda". Ahora revisa el valor por defecto escrito en `settings.py` y que el código no tenga cuentas reales.
+
+809 pruebas.
+
+### 18.41 Pendiente
 
 - **Plan original:** prueba de usabilidad del escáner con operadores (H001) y ubicación definitiva de los
   respaldos. El criterio del backlog ya dice "límite por usuario".
 - **P3, correo:** crear la cuenta que envía los correos y dejarla en el `.env` del servidor. Mientras tanto los
   correos salen por consola.
-- **P4, datos:** plazo de conservación de los respaldos mensuales, que la Política de Privacidad deja por
-  confirmar.
+- **P4, datos:** confirmar con Duoc UC los datos institucionales de la Política (razón social, base de licitud,
+  plazo de los respaldos mensuales y plazo de respuesta), que hoy van en términos generales.

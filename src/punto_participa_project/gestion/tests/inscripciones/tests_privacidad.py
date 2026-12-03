@@ -20,6 +20,12 @@ class PoliticaPrivacidadTests(TestCase):
         self.assertContains(response, "Política de Privacidad")
         self.assertContains(response, "puntoestudiantil_alameda@duoc.cl")
 
+    def test_no_quedan_marcas_pendientes_a_la_vista(self):
+        # Las marcas internas "[POR CONFIRMAR: ...]" no deben verse en la página pública.
+        response = self.client.get(reverse("privacidad"))
+        self.assertNotContains(response, "POR CONFIRMAR")
+        self.assertNotContains(response, "[")
+
 
 class ConsentimientoInscripcionTests(TestCase):
     @classmethod
