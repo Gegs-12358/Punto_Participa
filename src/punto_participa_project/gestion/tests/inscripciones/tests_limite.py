@@ -7,7 +7,7 @@ Correr solo este archivo:
 from datetime import timedelta
 
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -86,5 +86,16 @@ class LimiteFallosInscripcionTests(TestCase):
             {"rut": self.alumno.rut, "acepta_politica": "on"},
             REMOTE_ADDR="10.0.0.9",
         )
+        self.assertNotContains(r, "Demasiados intentos fallidos")
+        self.assertEqual(Inscripcion.objects.count(), 1)
+
+        # Detrás de un proxy (misma REMOTE_ADDR para todos) se distingue por X-Forwarded-For
+        Inscripcion.objects.all().delete()
+        with override_settings(IP_DESDE_PROXY=True):
+            r = self.client.post(
+                self.url,
+                {"rut": self.alumno.rut, "acepta_politica": "on"},
+                HTTP_X_FORWARDED_FOR="203.0.113.7",
+            )
         self.assertNotContains(r, "Demasiados intentos fallidos")
         self.assertEqual(Inscripcion.objects.count(), 1)

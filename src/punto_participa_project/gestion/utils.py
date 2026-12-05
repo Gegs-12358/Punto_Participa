@@ -10,6 +10,7 @@ Contiene funciones auxiliares para:
 - Paginación estándar.
 """
 
+import ipaddress
 import re
 import unicodedata
 from datetime import datetime
@@ -468,3 +469,25 @@ def id_o_none(valor):
         return int(valor)
     return None
 
+
+def ip_cliente(request):
+    """IP de quien hace la petición, o '' si no se sabe.
+
+    Detrás de un proxy (USAR_PROXY_HTTPS=True en .env) REMOTE_ADDR es la del proxy, así que se
+    toma la última dirección de X-Forwarded-For: la que agregó nuestro propio proxy, que el
+    visitante no puede inventar (las anteriores sí). Sin proxy se ignora ese encabezado.
+    """
+    from django.conf import settings
+    if getattr(settings, 'IP_DESDE_PROXY', False):
+        partes = [p.strip() for p in request.META.get('HTTP_X_FORWARDED_FOR', '').split(',') if p.strip()]
+        if partes:
+            try:
+                return str(ipaddress.ip_address(partes[-1]))
+            except ValueError:
+                pass
+    return request.META.get('REMOTE_ADDR') or ''
+
+
+def ip_para_limite(request):
+    """Lo mismo para django-ratelimit, que necesita siempre una IP."""
+    return ip_cliente(request) or '0.0.0.0'

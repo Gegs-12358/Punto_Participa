@@ -227,6 +227,11 @@ CSRF_COOKIE_SECURE = config('CSRF_COOKIE_SECURE', default=False, cast=bool)
 SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=0, cast=int)
 SECURE_HSTS_INCLUDE_SUBDOMAINS = config('SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False, cast=bool)
 SECURE_HSTS_PRELOAD = config('SECURE_HSTS_PRELOAD', default=False, cast=bool)
-# Detrás de un proxy (Nginx) que termina el HTTPS, para que Django sepa que la conexión es segura
-if config('USAR_PROXY_HTTPS', default=False, cast=bool):
+# Detrás de un proxy (Nginx, Caddy) que termina el HTTPS, para que Django sepa que la conexión es segura
+# y tome la IP real de quien visita desde X-Forwarded-For (si no, todos llegan con la IP del proxy:
+# la auditoría no distingue a nadie y el límite de intentos del login sería uno solo para todos).
+IP_DESDE_PROXY = config('USAR_PROXY_HTTPS', default=False, cast=bool)
+if IP_DESDE_PROXY:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+# Los límites por IP (login, inscripción, invitación) usan la misma IP que la auditoría
+RATELIMIT_IP_META_KEY = 'gestion.utils.ip_para_limite'

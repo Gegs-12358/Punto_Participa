@@ -11,7 +11,7 @@ from gestion.views.comun import registrar_log
 from openpyxl import load_workbook
 
 from django.contrib.auth.models import User
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -114,3 +114,16 @@ class RegistrarLogLimitesTests(TestCase):
         self.request.META['REMOTE_ADDR'] = ''
         registrar_log(self.request, 'Modulo', 'SinIP', 'detalle')
         self.assertIsNone(LogAuditoria.objects.get(accion='SinIP').ip_address)
+
+        # Detrás de un proxy se guarda la IP real: la última de X-Forwarded-For (la que agrega el
+        # proxy); las anteriores las puede inventar quien visita. Sin proxy, el encabezado se ignora.
+        self.request.META['REMOTE_ADDR'] = '172.18.0.1'
+        self.request.META['HTTP_X_FORWARDED_FOR'] = '1.2.3.4, 203.0.113.7'
+        registrar_log(self.request, 'Modulo', 'SinProxy', 'detalle')
+        self.assertEqual(LogAuditoria.objects.get(accion='SinProxy').ip_address, '172.18.0.1')
+        with override_settings(IP_DESDE_PROXY=True):
+            registrar_log(self.request, 'Modulo', 'ConProxy', 'detalle')
+            self.request.META['HTTP_X_FORWARDED_FOR'] = 'no-es-una-ip'
+            registrar_log(self.request, 'Modulo', 'ProxyBasura', 'detalle')
+        self.assertEqual(LogAuditoria.objects.get(accion='ConProxy').ip_address, '203.0.113.7')
+        self.assertEqual(LogAuditoria.objects.get(accion='ProxyBasura').ip_address, '172.18.0.1')

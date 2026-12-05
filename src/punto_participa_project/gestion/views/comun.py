@@ -5,6 +5,7 @@ detección de peticiones AJAX y colores de las escuelas para los gráficos.
 from django.http import JsonResponse
 
 from ..models import Carrera, Escuela, LogAuditoria
+from ..utils import ip_cliente
 
 
 # El color de cada escuela se elige en Catálogos > Escuelas. Esta lista de colores oficiales web de
@@ -85,7 +86,7 @@ def registrar_log(request, modulo, accion, detalle, objeto_tipo=None, objeto_id=
         objeto_tipo=_cortar(objeto_tipo, 50),
         objeto_id=objeto_id,
         objeto_nombre=_cortar(objeto_nombre, 200),
-        ip_address=request.META.get('REMOTE_ADDR') or None,
+        ip_address=ip_cliente(request) or None,
         user_agent=request.META.get('HTTP_USER_AGENT'),
         cambios_json=cambios_json,
     )

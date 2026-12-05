@@ -1341,7 +1341,26 @@ cuántas invitaciones salieron: el resumen se escribía en la ventana justo ante
 
 812 pruebas.
 
-### 18.43 Pendiente
+### 18.43 IP real detrás del proxy: auditoría y límites de intentos (04/12/2026)
+
+En el servidor de prueba, con Caddy recibiendo el HTTPS, la auditoría mostraba la misma IP (172.18.0.1, la de
+Docker) para todas las personas. El problema de fondo era el límite de intentos del login (5 cada 15 minutos
+por IP): como todos llegaban con la IP del proxy, el límite era uno solo para todo el sistema y bastaban cinco
+inicios de sesión de cualquiera para dejar sin entrar a los demás por 15 minutos. Lo mismo con el límite de
+inscripciones y de respuestas a invitaciones.
+
+- Con `USAR_PROXY_HTTPS=True` (ya se usa en producción para el HTTPS) el sistema toma la IP real de la última
+  dirección de `X-Forwarded-For`, la que agrega nuestro propio proxy; las anteriores las puede escribir quien
+  visita, así que no se usan. Si el valor no es una IP, se usa la del proxy.
+- La usan la auditoría, el límite del login y recuperar contraseña, y los de inscripción e invitaciones
+  (`RATELIMIT_IP_META_KEY`). El escáner ya limitaba por usuario.
+- Sin proxy (el notebook con Docker) no cambia nada: el encabezado se ignora.
+- Pruebas: las de IP de la auditoría, límite del login e inscripción desde otra IP revisan también el caso con
+  proxy. No se agregan pruebas nuevas.
+
+812 pruebas.
+
+### 18.44 Pendiente
 
 - **Plan original:** prueba de usabilidad del escáner con operadores (H001) y ubicación definitiva de los
   respaldos. El criterio del backlog ya dice "límite por usuario".

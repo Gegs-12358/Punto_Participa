@@ -24,7 +24,7 @@ from ..servicios import calendario
 from ..servicios.lista_espera import avisar as avisar_lista_espera
 from ..models import Actividad, consentimiento, Inscripcion, InscripcionCancelada, VERSION_POLITICA
 from ..permissions import puede_gestionar_actividad
-from ..utils import buscar_alumno_por_documento, limpiar_documento
+from ..utils import buscar_alumno_por_documento, ip_cliente, limpiar_documento
 
 from .comun import registrar_log
 
@@ -38,7 +38,7 @@ VENTANA_FALLOS_INSCRIPCION = 15 * 60  # segundos
 
 
 def _clave_fallos_inscripcion(request):
-    return 'insc_fallos:' + (request.META.get('REMOTE_ADDR') or 'desconocida')
+    return 'insc_fallos:' + (ip_cliente(request) or 'desconocida')
 
 
 def _inscripcion_bloqueada(request):

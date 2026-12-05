@@ -10,7 +10,7 @@ from gestion.models import Rol, UsuarioSistema
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 
@@ -48,6 +48,19 @@ class LimiteIntentosLoginTests(TestCase):
                self.assertEqual(r.status_code, 200, f'intento {n}')
            r = self._intento_fallido()
            self.assertEqual(r.status_code, 403)
+
+           # Detrás de un proxy todos llegan con la IP del proxy: el límite debe contar por la IP
+           # real (X-Forwarded-For), o el bloqueo de uno dejaría sin entrar a todos los demás.
+           with override_settings(IP_DESDE_PROXY=True):
+               r = self.client.post(self.url, {'username': 'no_existe', 'password': 'x'},
+                                    HTTP_X_FORWARDED_FOR='203.0.113.7')
+               self.assertEqual(r.status_code, 200)
+               for _ in range(5):
+                   self.client.post(self.url, {'username': 'no_existe', 'password': 'x'},
+                                    HTTP_X_FORWARDED_FOR='203.0.113.8')
+               r = self.client.post(self.url, {'username': 'no_existe', 'password': 'x'},
+                                    HTTP_X_FORWARDED_FOR='203.0.113.8')
+               self.assertEqual(r.status_code, 403)
 
 
 def _registrador(username):
