@@ -8,7 +8,9 @@ from datetime import timedelta
 
 from gestion.models import Actividad, Alumno, Rol, UsuarioSistema
 
+from django.contrib import messages
 from django.contrib.auth.models import User
+from django.contrib.messages import get_messages
 from django.core import mail
 from django.core.cache import cache
 from django.template.loader import render_to_string
@@ -79,6 +81,10 @@ class InvitacionesYMetodosHttpTests(BaseSistemaTestCase):
         self.assertTrue(datos["success"])
         self.assertEqual(datos["enviados"], 1)
         self.assertEqual(len(mail.outbox), 1)
+        # El resumen queda como mensaje para verlo al recargar la página
+        avisos = list(get_messages(response.wsgi_request))
+        self.assertEqual([str(m) for m in avisos], ["Se envió 1 invitación."])
+        self.assertEqual(avisos[0].level, messages.SUCCESS)
         self.assertEqual(
             NotificacionCorreo.objects.filter(
                 actividad=self.actividad, estado_envio="EXITO"
@@ -131,6 +137,10 @@ class CorreosFallidosExtremosTests(SilenciarRegistros, BaseSistemaTestCase):
         self.assertFalse(datos["success"])
         self.assertEqual(datos["enviados"], 0)
         self.assertEqual(datos["fallidos"], 1)
+        avisos = list(get_messages(response.wsgi_request))
+        self.assertEqual(avisos[0].level, messages.WARNING)
+        self.assertIn("No se pudo enviar ninguna invitación (1 falló)", str(avisos[0]))
+        self.assertIn("Notificaciones", str(avisos[0]))
         self.assertEqual(
             NotificacionCorreo.objects.filter(
                 actividad=self.actividad, estado_envio="FALLO"
@@ -160,3 +170,20 @@ class LimitesDeInvitacionesTests(SilenciarRegistros, BaseSistemaTestCase):
             NotificacionCorreo.objects.filter(actividad=self.actividad).count(),
             1,
         )
+        # El aviso dice que se llegó al límite y cuántos quedaron sin invitar
+        aviso = list(get_messages(response.wsgi_request))[0]
+        self.assertEqual(aviso.level, messages.WARNING)
+        self.assertIn("Se alcanzó el límite de 1 por envío", str(aviso))
+        self.assertIn("sin invitar", str(aviso))
+
+        # Sin alumnos activos no sale nada y se avisa
+        Alumno.objects.update(activo=False)
+        response = self.client.post(
+            reverse("enviar_invitaciones"),
+            {"actividad_id": self.actividad.pk},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(response.json()["enviados"], 0)
+        aviso = list(get_messages(response.wsgi_request))[-1]
+        self.assertEqual(aviso.level, messages.WARNING)
+        self.assertIn("No se envió ninguna invitación", str(aviso))

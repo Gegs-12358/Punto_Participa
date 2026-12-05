@@ -786,14 +786,16 @@ function enviarInvitaciones(actividadId) {
     })
         .then(function (response) { return response.json(); })
         .then(function (data) {
-            const resultado = document.getElementById('invitacion-resultado');
-            if (data.success) {
-                resultado.innerHTML = '<div class="alert alert-success">' + escapeHtml(data.message) + '</div>';
+            // Si hubo envío (aunque fallara algún correo), el servidor deja el resumen como mensaje
+            // y se muestra al recargar: cuántas salieron, cuántas fallaron y si se llegó al límite.
+            if (data.enviados !== undefined) {
                 closeModal(document.getElementById('modalConfirmarInvitaciones'));
-                setTimeout(function () { window.location.reload(); }, 2000);
-            } else {
-                resultado.innerHTML = '<div class="alert alert-danger">' + escapeHtml(data.message) + '</div>';
+                window.location.reload();
+                return;
             }
+            const resultado = document.getElementById('invitacion-resultado');
+            resultado.innerHTML = '<div class="alert alert-danger">' + escapeHtml(data.message) + '</div>';
+            reactivarBotonEnvio();
         })
         .catch(function (error) {
             console.error('Error al enviar invitaciones:', error);
@@ -801,7 +803,16 @@ function enviarInvitaciones(actividadId) {
             if (resultado) {
                 resultado.innerHTML = '<div class="alert alert-danger">Error al conectar con el servidor.</div>';
             }
+            reactivarBotonEnvio();
         });
+}
+
+function reactivarBotonEnvio() {
+    const btn = document.getElementById('btnConfirmarEnvio');
+    if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = iconoJS('enviar') + ' Enviar';
+    }
 }
 
 // ============================================================

@@ -35,6 +35,29 @@ from .comun import _error_json, registrar_log
 logger = logging.getLogger(__name__)
 
 
+def _resumen_envio(enviados, fallidos, total, limite):
+    """(nivel, texto) con el resultado de un envío de invitaciones, para mostrarlo al recargar."""
+    if enviados == 0 and fallidos == 0:
+        return messages.WARNING, ('No hay alumnos activos en las carreras y jornadas de esta actividad. '
+                                  'No se envió ninguna invitación.')
+    fallaron = '1 falló' if fallidos == 1 else f'{fallidos} fallaron'
+    if enviados == 0:
+        texto = f'No se pudo enviar ninguna invitación ({fallaron})'
+    else:
+        texto = 'Se envió 1 invitación' if enviados == 1 else f'Se enviaron {enviados} invitaciones'
+        if fallidos:
+            texto += f' y {fallaron}'
+    if fallidos:
+        texto += '. Revisa el detalle en Notificaciones de la actividad'
+    texto += '.'
+    if limite > 0 and total > limite:
+        faltan = total - limite
+        texto += (f' Se alcanzó el límite de {limite} por envío: '
+                  + ('quedó 1 alumno sin invitar.' if faltan == 1 else f'quedaron {faltan} alumnos sin invitar.'))
+        return messages.WARNING, texto
+    return (messages.WARNING if fallidos else messages.SUCCESS), texto
+
+
 @login_required
 @role_required('Administrador', 'Creador de Evento', json_response=True)
 def enviar_invitaciones(request):
@@ -61,8 +84,10 @@ def enviar_invitaciones(request):
             alumnos = alumnos.filter(carrera__in=carreras)
         if jornadas:
             alumnos = alumnos.filter(jornada__in=jornadas)
-        if settings.MAX_INVITACIONES_POR_ENVIO > 0:
-            alumnos = alumnos[:settings.MAX_INVITACIONES_POR_ENVIO]
+        total_destinatarios = alumnos.count()
+        limite = settings.MAX_INVITACIONES_POR_ENVIO
+        if limite > 0:
+            alumnos = alumnos[:limite]
 
         filtro = 'Todas las asociadas'
         if carreras or jornadas:
@@ -94,9 +119,11 @@ def enviar_invitaciones(request):
         registrar_log(request, 'Actividades', 'Envío de invitaciones',
                       f'Actividad "{actividad.titulo}": {enviados} OK, {fallidos} fallidos.',
                       'Actividad', actividad.id, actividad.titulo)
+        nivel, texto = _resumen_envio(enviados, fallidos, total_destinatarios, limite)
+        # La página se recarga al terminar: el resumen se muestra con los mensajes de Django
+        messages.add_message(request, nivel, texto)
         return JsonResponse({
-            'success': fallidos == 0, 'enviados': enviados, 'fallidos': fallidos,
-            'message': f'{enviados} invitaciones enviadas, {fallidos} fallidas.'
+            'success': fallidos == 0, 'enviados': enviados, 'fallidos': fallidos, 'message': texto,
         })
     except Http404:
         return _error_json('La actividad ya no existe. Recarga la página.', 404)

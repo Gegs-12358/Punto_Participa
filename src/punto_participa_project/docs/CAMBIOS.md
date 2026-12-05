@@ -1324,7 +1324,24 @@ Para que cada persona recuerde su usuario sin anotarlo, sea su correo @duoc.cl o
 
 812 pruebas.
 
-### 18.42 Pendiente
+### 18.42 El envío de invitaciones muestra su resultado (04/12/2026)
+
+Al probar en un servidor con correo real se vio que, al terminar el envío, la página se recargaba sin decir
+cuántas invitaciones salieron: el resumen se escribía en la ventana justo antes de cerrarla.
+
+- Al terminar, la página se recarga y muestra el resumen: "Se enviaron 8 invitaciones.". Si falla algún correo,
+  lo dice y remite a Notificaciones de la actividad; si no hay alumnos activos en las carreras y jornadas, avisa
+  que no se envió ninguna.
+- Si se alcanza el límite por envío (`MAX_INVITACIONES_POR_ENVIO`), el aviso dice cuántos alumnos quedaron sin
+  invitar. Antes ese corte no se informaba.
+- Si el envío no se puede hacer (sin permiso, actividad borrada, sin conexión), el error queda en la ventana y el
+  botón Enviar vuelve a estar disponible; antes quedaba en "Enviando…".
+- Pruebas: las de envío, fallo SMTP y límite revisan ahora también el mensaje; la del límite cubre además el caso
+  sin alumnos activos. No se agregan pruebas nuevas.
+
+812 pruebas.
+
+### 18.43 Pendiente
 
 - **Plan original:** prueba de usabilidad del escáner con operadores (H001) y ubicación definitiva de los
   respaldos. El criterio del backlog ya dice "límite por usuario".
