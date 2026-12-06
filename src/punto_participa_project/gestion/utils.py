@@ -91,7 +91,7 @@ def rut_limpio(rut):
     Convierte la 'k' a 'K' mayúscula.
     Acepta letras (para pasaportes) y números.
 
-    ⚠️ NO usar para buscar en BBDD: la BBDD guarda con guion.
+    No usar para buscar en BBDD: la BBDD guarda con guion.
     Para buscar, usar `buscar_alumno_por_documento()`.
 
     Ejemplo:
@@ -162,7 +162,7 @@ def validar_rut(rut):
 
     Devuelve True si el RUT es válido, False en caso contrario.
 
-    ⚠️ OJO: Esta función rechaza RUTs que no cumplen el módulo 11,
+    Esta función rechaza RUTs que no cumplen el módulo 11,
     incluyendo algunos RUN provisorios de extranjeros.
     Para validación flexible, usar `validar_documento()`.
 
@@ -357,7 +357,7 @@ def buscar_alumno_por_documento(valor):
 
     Devuelve el objeto Alumno o None si no lo encuentra.
 
-    ⚠️ Import diferido de `Alumno` para evitar circular import con models.
+    Import diferido de `Alumno` para evitar circular import con models.
 
     Ejemplo de uso:
         >>> alumno = buscar_alumno_por_documento('20001550-9')

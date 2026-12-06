@@ -4116,7 +4116,7 @@ label.floating-label,
 
 .form-field > label,
 .career-group-head > label {
-    display: inline-flex !important;   /* ← Agregar !important */
+    display: inline-flex !important;
     align-items: center;
     gap: 2px;
     flex-wrap: wrap;
