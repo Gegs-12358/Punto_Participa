@@ -10,7 +10,7 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      # ⚠️ Estos deben coincidir con DB_NAME / DB_USER / DB_PASSWORD de tu .env
+      # Estos deben coincidir con DB_NAME / DB_USER / DB_PASSWORD de tu .env
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
