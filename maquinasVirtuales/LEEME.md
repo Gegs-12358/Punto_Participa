@@ -12,6 +12,7 @@ aplicación está en `../src/punto_participa_project`.
 | `env.example` | Plantilla de variables de entorno. La copia con los valores reales se llama `.env` y nunca se sube a GitHub |
 | `respaldo/` | Scripts del respaldo automático y de la prueba de recuperación ([guía](respaldo/LEEME.md)) |
 | `tareas/` | Ciclo diario del servicio `tareas` (retención de datos) |
+| `DESPLIEGUE.md` | Instalación en un servidor con dominio, HTTPS (Caddy) y correo real |
 
 ## Uso
 

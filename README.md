@@ -44,11 +44,11 @@ Los **estudiantes no tienen cuenta**: consultan los talleres disponibles y se in
 
 ## 2. Estado del proyecto
 
-El proyecto está en desarrollo y funciona de punta a punta en un entorno local con Docker. Hoy se encuentra en etapa de pruebas internas y **todavía no está publicado en un servidor de producción**. La entrega está fijada para el 1 de diciembre de 2026.
+El proyecto fue aprobado en la defensa de título del 9 de diciembre de 2026. Funciona de punta a punta con Docker, en local y en un servidor de prueba en la nube (Azure), con HTTPS y envío real de correos. **Todavía no está publicado en un servidor de producción.**
 
 * Suite de pruebas automatizadas: 812 tests (detalle en la sección 9).
-* Despliegue en la nube: **por definir**. Actualmente se ejecuta en local con Docker.
-* El historial detallado de cambios está en [`docs/CAMBIOS.md`](Codigo%20Proyecto/punto_participa_project/docs/CAMBIOS.md) y la guía de estilo de las pantallas en [`docs/GUIA_ESTILO.md`](Codigo%20Proyecto/punto_participa_project/docs/GUIA_ESTILO.md).
+* Instalación en un servidor: guía paso a paso en [`maquinasVirtuales/DESPLIEGUE.md`](maquinasVirtuales/DESPLIEGUE.md).
+* El historial detallado de cambios está en [`docs/CAMBIOS.md`](src/punto_participa_project/docs/CAMBIOS.md) y la guía de estilo de las pantallas en [`docs/GUIA_ESTILO.md`](src/punto_participa_project/docs/GUIA_ESTILO.md).
 
 ---
 
@@ -369,8 +369,8 @@ src/                       Código fuente
 
 ### Pendientes antes de producción
 
-* Envío de correos por SMTP con una cuenta institucional (hoy salen por consola o por una cuenta de prueba).
-* Lectura de la IP real del visitante cuando el sistema quede detrás de un proxy, para que los límites de intentos cuenten por visitante y la auditoría guarde la IP correcta.
+* Envío de correos con una cuenta institucional. El envío por SMTP ya funciona y se probó en un servidor con una cuenta Gmail del proyecto, pero desde una cuenta así algunos correos caen en spam.
+* Dominio, servidor de producción y responsable de mantener el sistema.
 * Ubicación definitiva de la carpeta de respaldos en el servidor y plazo de conservación de los respaldos mensuales (la Política de Privacidad lo deja por confirmar).
 * Revisión de la Política de Privacidad por parte de Duoc UC.
 * Rotar las claves usadas en desarrollo y preparar la configuración de Docker para producción.

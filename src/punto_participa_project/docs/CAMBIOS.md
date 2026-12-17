@@ -400,11 +400,11 @@ Imágenes: extensión o tipo MIME falsos, "decompression bomb", archivos polígl
 
 No hay Analytics, fuentes externas ni otras APIs. Las únicas cookies son las de sesión y CSRF (esenciales, sin banner de consentimiento).
 
-### 10.4 Marco legal (verificado el 21/10/2026; revisión institucional pendiente)
+### 10.4 Marco legal (actualizado el 17/12/2026; revisión institucional pendiente)
 
-- La Ley 21.719 (que reforma la Ley 19.628 y crea la Agencia de Protección de Datos Personales) se publicó el 13/12/2024 y entra en vigencia el **1/12/2026**.
-- El 31/08/2026 el Gobierno presentó un proyecto (Boletín 18.623-07) que la posterga al 1/12/2027 y extiende a todas las empresas la sanción por amonestación escrita durante el primer año. **No es ley mientras no se promulgue y publique**, así que el proyecto se diseña para diciembre de 2026.
-- A octubre de 2026 la Agencia no tiene consejo constituido (el Senado desechó la terna en mayo de 2026). Las obligaciones rigen igual desde la vigencia.
+- La Ley 21.719 (que reforma la Ley 19.628 y crea la Agencia de Protección de Datos Personales) se publicó el 13/12/2024 con vigencia desde el 1/12/2026.
+- La **Ley 21.855**, publicada en el Diario Oficial el 23/11/2026, posterga esa vigencia al **15/10/2027**. Hasta entonces rige la Ley 19.628. El sistema se diseñó con las exigencias de la Ley 21.719, así que ya queda preparado para esa fecha.
+- Al 21/10/2026 la Agencia no tenía consejo constituido (el Senado desechó la terna en mayo de 2026).
 - La responsable de los datos es Duoc UC, no el equipo del proyecto. El texto de la política es un borrador técnico y no constituye asesoría legal.
 
 **Implementado:** página pública `/privacidad/` (versión `v2026-1`), casilla de aceptación obligatoria en la inscripción pública, validada en el servidor, y registro de la aceptación en la auditoría.
@@ -421,7 +421,7 @@ No hay Analytics, fuentes externas ni otras APIs. Las únicas cookies son las de
 
 - Decidir qué hacer con `ip_address`, `user_agent` y `cambios_json` de la auditoría.
 - Derecho a supresión: anonimizar, no borrar en cascada.
-- Límite de intentos en la inscripción pública: implementado (`08a45f1`). Limitaciones por resolver antes de producción: el caché es local a cada proceso de Gunicorn, así que el tope efectivo es mayor; y detrás de un proxy sin `X-Forwarded-For` todos los estudiantes comparten IP, de modo que 15 errores sumados bloquearían la inscripción para todos durante 15 minutos.
+- Límite de intentos en la inscripción pública: implementado (`08a45f1`). El contador se guarda en la base de datos, compartido entre los procesos de Gunicorn, y detrás de un proxy cuenta por la IP real de cada estudiante (18.43).
 - La pantalla de auditoría recorta visualmente el detalle (en la base está completo).
 - IP real tras el proxy (`X-Forwarded-For`): hoy la bitácora guarda la IP interna de Docker.
 ---
@@ -1360,11 +1360,48 @@ inscripciones y de respuestas a invitaciones.
 
 812 pruebas.
 
-### 18.44 Pendiente
+### 18.44 Guía de despliegue y prueba de rendimiento en un servidor (17/12/2026)
+
+El sistema se instaló en un servidor de prueba en Azure (Ubuntu 24.04, 2 vCPU y 8 GB) para probarlo con HTTPS y
+correo real. Esta entrada deja por escrito lo que se hizo y lo que se aprendió. No cambia el código.
+
+- `maquinasVirtuales/DESPLIEGUE.md`: instalación en un servidor Linux, paso a paso. Docker, `.env` con claves
+  nuevas, Caddy para el HTTPS, correo por SMTP, encabezados de seguridad, respaldos y actualizaciones.
+- `docs/rendimiento/`: resultado de la prueba en el servidor y el script `rendimiento_servidor.sh`, que la repite
+  en una base aparte y la borra al terminar. El `LEEME` explica además que los RUT que crea `perf_seed` no
+  sirven para el escáner, y que `preparar.py` los cambia por RUT válidos.
+- `README.md`: estado del proyecto tras la defensa, enlaces corregidos a `docs/` (apuntaban a la carpeta
+  antigua `Codigo Proyecto`) y pendientes actualizados.
+- §10.4: la Ley 21.855 posterga la Ley 21.719 al 15/10/2027.
+
+Hallazgos de las pruebas en el servidor:
+
+- Las invitaciones enviadas desde una cuenta Gmail a un dominio nuevo cayeron en spam en algunos buzones. En la
+  app de Gmail para iPhone eso desactiva el botón *Inscribirme*. El enlace de texto del correo sigue sirviendo.
+- Escaneo de encabezados (Mozilla Observatory): nota C (55) sin configurar; B (75) con HSTS, `Permissions-Policy`
+  y sin el encabezado `Server`. Falta la política de contenido (CSP).
+- Rendimiento: en la máquina de Azure, compartida con la aplicación en uso, el registro en el escáner tarda
+  239 ms de mediana, contra 125 ms en la prueba del 30/11. La diferencia viene de la máquina (sus 2 vCPU son un
+  núcleo con dos hilos) y del disco SSD estándar. Ninguna operación tuvo errores.
+
+812 pruebas.
+
+### 18.45 Pendiente
 
 - **Plan original:** prueba de usabilidad del escáner con operadores (H001) y ubicación definitiva de los
   respaldos. El criterio del backlog ya dice "límite por usuario".
-- **P3, correo:** crear la cuenta que envía los correos y dejarla en el `.env` del servidor. Mientras tanto los
-  correos salen por consola.
+- **P3, correo:** cuenta institucional para enviar los correos. El envío por SMTP ya funciona con una cuenta
+  Gmail del proyecto.
+- **Mejoras detectadas en el servidor de prueba** (ninguna impide usar el sistema):
+  - El bloqueo por intentos de inicio de sesión muestra la página *"No tienes acceso"*. Debería decir que hubo
+    demasiados intentos y cuánto esperar.
+  - El envío de invitaciones deja esperando la pantalla mientras salen los correos y tiene un tope de 15 por
+    envío. Lo indicado es una cola que procese el servicio `tareas`.
+  - La auditoría no registra los inicios de sesión. Conviene registrar al menos los fallidos.
+  - Política de contenido (CSP). Requiere quitar los scripts y estilos escritos dentro de las plantillas.
+  - Revisión de la importación de alumnos: mostrar el RUT con formato y el nombre en las tablas, y listar los
+    alumnos nuevos.
+  - Escáner: leer el QR o el código de la cédula con la cámara del celular, para no depender del lector.
+  - Sin modo sin conexión: si se corta la red, no se puede registrar hasta que vuelva.
 - **P4, datos:** confirmar con Duoc UC los datos institucionales de la Política (razón social, base de licitud,
   plazo de los respaldos mensuales y plazo de respuesta), que hoy van en términos generales.
