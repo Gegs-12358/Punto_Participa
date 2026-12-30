@@ -1396,7 +1396,21 @@ Las 812 pruebas ahora corren solas en GitHub. No cambia el código del sistema.
 - `README.md`: insignia con el estado de las pruebas y explicación en la sección 9. La cobertura medida hoy es
   97,7 % de 4.817 líneas.
 
-### 18.46 Pendiente
+### 18.46 Dependencias con fallas de seguridad actualizadas (29/12/2026)
+
+GitHub avisaba de 62 fallas conocidas en cuatro dependencias. Se subieron a las versiones que las corrigen:
+
+| Paquete | Antes | Ahora | Fallas corregidas |
+|---|---|---|---|
+| Pillow | 12.3.0 | 13.0.0 | 43 |
+| Django | 6.1 | 6.1.4 | 16 |
+| certifi | 2026.7.22 | 2026.11.20 | 2 |
+| sqlparse | 0.6.0 | 0.6.1 | 1 |
+
+Las 812 pruebas pasan con las versiones nuevas. Queda una falla de Pillow sin versión corregida
+(GHSA-rr9w-vmjp-9cg9): afecta solo a `ImageMath`, que el sistema no usa.
+
+### 18.47 Pendiente
 
 - **Plan original:** prueba de usabilidad del escáner con operadores (H001) y ubicación definitiva de los
   respaldos. El criterio del backlog ya dice "límite por usuario".
