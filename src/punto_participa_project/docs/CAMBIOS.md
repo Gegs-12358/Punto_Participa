@@ -1386,7 +1386,17 @@ Hallazgos de las pruebas en el servidor:
 
 812 pruebas.
 
-### 18.45 Pendiente
+### 18.45 Pruebas automáticas en GitHub Actions (29/12/2026)
+
+Las 812 pruebas ahora corren solas en GitHub. No cambia el código del sistema.
+
+- `.github/workflows/pruebas.yml`: en cada `push` a `main` y en cada pull request levanta PostgreSQL 16, instala
+  las dependencias con Python 3.12, revisa la configuración (`manage.py check`), comprueba que no falten
+  migraciones y corre la suite en paralelo con cobertura. Las claves que usa son solo de prueba.
+- `README.md`: insignia con el estado de las pruebas y explicación en la sección 9. La cobertura medida hoy es
+  97,7 % de 4.817 líneas.
+
+### 18.46 Pendiente
 
 - **Plan original:** prueba de usabilidad del escáner con operadores (H001) y ubicación definitiva de los
   respaldos. El criterio del backlog ya dice "límite por usuario".

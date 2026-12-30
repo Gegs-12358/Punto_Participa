@@ -1,0 +1,63 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: punto_participa
+          POSTGRES_USER: punto_participa
+          POSTGRES_PASSWORD: solo-para-pruebas
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U punto_participa"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      SECRET_KEY: solo-para-pruebas-en-github-actions
+      DB_NAME: punto_participa
+      DB_USER: punto_participa
+      DB_PASSWORD: solo-para-pruebas
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      EMAIL_HOST_USER: ""
+      EMAIL_HOST_PASSWORD: ""
+
+    defaults:
+      run:
+        working-directory: src/punto_participa_project
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: src/punto_participa_project/requirements.txt
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt coverage
+
+      - name: Revisar la configuración
+        run: python manage.py check
+
+      - name: Revisar que no falten migraciones
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Correr las pruebas con cobertura
+        run: |
+          coverage run --parallel-mode --concurrency=multiprocessing manage.py test --parallel --noinput
+          coverage combine
+          coverage report --precision=1

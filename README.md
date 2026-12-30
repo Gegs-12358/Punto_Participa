@@ -2,6 +2,8 @@
 
 # Punto Participa
 
+[![Pruebas](https://github.com/Gegs-12358/Punto_Participa/actions/workflows/pruebas.yml/badge.svg)](https://github.com/Gegs-12358/Punto_Participa/actions/workflows/pruebas.yml)
+
 Plataforma web para la gestión de actividades, talleres, inscripciones y control de asistencia del Punto Estudiantil de Duoc UC Sede Alameda.
 
 ---
@@ -394,7 +396,9 @@ docker compose exec web python manage.py test gestion.tests.escaner --noinput
 docker compose exec web python manage.py test gestion.tests.escaner.tests_turno --noinput
 ```
 
-La cobertura es de **98 %** de las líneas del sistema (97,7 % de 4.782 líneas, medida el 03/12/2026 con `coverage.py`, sin contar migraciones, comandos de administración ni el admin de Django). Lo que queda sin probar son choques entre dos operadores en el mismo instante y errores inesperados genéricos.
+Además, GitHub Actions corre las 812 pruebas con cobertura en cada `push` a `main` y en cada pull request, sobre PostgreSQL 16 y Python 3.12 ([`.github/workflows/pruebas.yml`](.github/workflows/pruebas.yml)). El resultado se ve en la pestaña **Actions** y en la insignia al inicio de este README. También revisa que no falten migraciones.
+
+La cobertura es de **98 %** de las líneas del sistema (97,7 % de 4.817 líneas, medida el 29/12/2026 con `coverage.py`, sin contar migraciones, comandos de administración ni el admin de Django). Lo que queda sin probar son choques entre dos operadores en el mismo instante y errores inesperados genéricos.
 
 Para medir la cobertura (coverage.py no viene en la imagen: el primer comando lo instala solo en el contenedor que está corriendo y se pierde al reconstruirlo):
 
